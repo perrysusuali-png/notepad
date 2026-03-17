@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Notes & Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Serif+Display:ital@0;1&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:     #FAF7F2;
+  --paper2:    #F5F0E8;
+  --paper3:    #EDE5D8;
+  --ink:       #2C2416;
+  --ink2:      #5C4F3A;
+  --ink3:      #8C7E68;
+  --ink4:      #B8A898;
+  --rust:      #C45C2E;
+  --rust-light:#E8856A;
+  --rust-pale: #F5E0D8;
+  --sage:      #5C7A5A;
+  --sage-light:#D4E8D0;
+  --gold:      #C4962A;
+  --gold-light:#F5E8C0;
+  --line:      rgba(92,79,58,0.12);
+  --shadow-sm: 0 2px 8px rgba(44,36,22,0.08);
+  --shadow-md: 0 4px 24px rgba(44,36,22,0.12);
+  --shadow-lg: 0 8px 48px rgba(44,36,22,0.15);
+  --r:         12px;
+  --r-sm:      7px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--paper2);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.6;
+  position: relative;
+}
+
+/* ── PAPER TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── LAYOUT ── */
+.app {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  grid-column: 1 / -1;
+  background: var(--ink);
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 64px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(44,36,22,0.25);
+}
+.topbar::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(to right, var(--rust), var(--gold), var(--sage));
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.brand-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+.brand-text {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  color: var(--paper);
+  letter-spacing: -0.3px;
+}
+.brand-text span { color: var(--rust-light); }
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tb-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--r-sm);
+  border: none;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.tb-btn-primary {
+  background: var(--rust);
+  color: white;
+  box-shadow: 0 2px 8px rgba(196,92,46,0.35);
+}
+.tb-btn-primary:hover { background: var(--rust-light); transform: translateY(-1px); }
+.tb-btn-ghost {
+  background: rgba(250,247,242,0.08);
+  color: var(--ink4);
+  border: 1px solid rgba(250,247,242,0.1);
+}
+.tb-btn-ghost:hover { background: rgba(250,247,242,0.14); color: var(--paper); }
+.tb-btn .tb-icon { font-size: 15px; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 64px);
+  position: sticky;
+  top: 64px;
+  overflow: hidden;
+  box-shadow: 2px 0 16px rgba(44,36,22,0.04);
+}
+
+.sidebar-head {
+  padding: 20px 18px 14px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+/* SEARCH */
+.search-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+.search-icon {
+  position: absolute;
+  left: 11px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink4);
+  font-size: 14px;
+  pointer-events: none;
+}
+#search-input {
+  width: 100%;
+  padding: 9px 12px 9px 34px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper2);
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+#search-input:focus { border-color: var(--rust); }
+#search-input::placeholder { color: var(--ink4); }
+
+/* FILTER ROW */
+.filter-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.filter-select {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper2);
+  font-family: 'Nunito', sans-serif;
+  font-size: 12px;
+  color: var(--ink2);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238C7E68' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding-right: 24px;
+  transition: border-color 0.2s;
+}
+.filter-select:focus { border-color: var(--rust); }
+
+.stats-strip {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+.stat-chip {
+  flex: 1;
+  background: var(--paper2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 5px 8px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink3);
+}
+.stat-chip strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+  font-family: 'DM Serif Display', serif;
+}
+
+/* NOTES LIST */
+.notes-list-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink4) transparent;
+}
+.notes-list-wrap::-webkit-scrollbar { width: 4px; }
+.notes-list-wrap::-webkit-scrollbar-track { background: transparent; }
+.notes-list-wrap::-webkit-scrollbar-thumb { background: var(--ink4); border-radius: 4px; }
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--ink3);
+}
+.empty-state-icon { font-size: 40px; margin-bottom: 10px; opacity: 0.5; }
+.empty-state p { font-size: 13px; line-height: 1.6; }
+
+.note-card {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  margin-bottom: 6px;
+  transition: all 0.18s;
+  background: transparent;
+  position: relative;
+  group: true;
+}
+.note-card:hover { background: var(--paper2); border-color: var(--line); }
+.note-card.active {
+  background: var(--rust-pale);
+  border-color: rgba(196,92,46,0.3);
+}
+.note-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.note-card-title {
+  font-family: 'Lora', serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.3;
+  flex: 1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.note-card.active .note-card-title { color: var(--rust); }
+.note-card-mood { font-size: 16px; flex-shrink: 0; }
+.note-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+.note-card-date {
+  font-size: 11px;
+  color: var(--ink4);
+  font-style: italic;
+}
+.note-card-preview {
+  font-size: 12px;
+  color: var(--ink3);
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.note-del-btn {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(196,92,46,0.12);
+  color: var(--rust);
+  font-size: 11px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+.note-card:hover .note-del-btn { display: flex; }
+.note-del-btn:hover { background: var(--rust); color: white; }
+
+/* ── EDITOR ── */
+.editor-area {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 64px);
+  position: sticky;
+  top: 64px;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.editor-toolbar {
+  padding: 14px 28px 12px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  background: var(--paper);
+}
+.editor-toolbar .ed-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+.ed-date-display {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--ink3);
+}
+.ed-word-count {
+  font-size: 11px;
+  color: var(--ink4);
+  background: var(--paper2);
+  padding: 3px 8px;
+  border-radius: 100px;
+  border: 1px solid var(--line);
+}
+.ed-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ed-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 16px;
+  border-radius: var(--r-sm);
+  border: none;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.ed-btn-save { background: var(--rust); color: white; box-shadow: 0 2px 8px rgba(196,92,46,0.3); }
+.ed-btn-save:hover { background: var(--rust-light); transform: translateY(-1px); }
+.ed-btn-delete { background: transparent; color: var(--ink3); border: 1.5px solid var(--line); }
+.ed-btn-delete:hover { border-color: var(--rust); color: var(--rust); background: var(--rust-pale); }
+.ed-btn-clear { background: transparent; color: var(--ink3); border: 1.5px solid var(--line); }
+.ed-btn-clear:hover { background: var(--paper2); color: var(--ink); }
+
+.editor-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 28px 40px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink4) transparent;
+}
+.editor-form::-webkit-scrollbar { width: 4px; }
+.editor-form::-webkit-scrollbar-thumb { background: var(--ink4); border-radius: 4px; }
+
+/* TITLE INPUT */
+.title-field {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(26px, 4vw, 36px);
+  color: var(--ink);
+  background: transparent;
+  line-height: 1.2;
+  margin-bottom: 14px;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.2s;
+  padding-bottom: 6px;
+}
+.title-field:focus { border-bottom-color: var(--rust); }
+.title-field::placeholder { color: var(--ink4); font-style: italic; }
+
+/* META ROW */
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.meta-item { display: flex; align-items: center; gap: 8px; }
+.meta-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--ink4);
+}
+.date-input {
+  padding: 6px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper2);
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  color: var(--ink2);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.date-input:focus { border-color: var(--rust); }
+
+/* MOOD PICKER */
+.mood-picker {
+  display: flex;
+  gap: 4px;
+}
+.mood-btn {
+  width: 34px; height: 34px;
+  border-radius: var(--r-sm);
+  border: 1.5px solid transparent;
+  background: var(--paper2);
+  font-size: 17px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.mood-btn:hover { transform: scale(1.1); border-color: var(--line); }
+.mood-btn.selected {
+  border-color: var(--rust);
+  background: var(--rust-pale);
+  box-shadow: 0 2px 8px rgba(196,92,46,0.2);
+}
+.mood-btn .mood-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 10px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  font-family: 'Nunito', sans-serif;
+}
+.mood-btn:hover .mood-tooltip { opacity: 1; }
+
+/* DIVIDER LINE */
+.ruled-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+  margin-bottom: 20px;
+  position: relative;
+}
+.ruled-divider::after {
+  content: '✦';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--paper);
+  padding: 0 10px;
+  font-size: 10px;
+  color: var(--ink4);
+}
+
+/* CONTENT TEXTAREA */
+.content-field {
+  flex: 1;
+  min-height: 350px;
+  width: 100%;
+  border: none;
+  outline: none;
+  font-family: 'Lora', serif;
+  font-size: 16px;
+  line-height: 2;
+  color: var(--ink);
+  background: transparent;
+  resize: none;
+  background-image: repeating-linear-gradient(
+    transparent,
+    transparent calc(2em - 1px),
+    rgba(92,79,58,0.07) calc(2em - 1px),
+    rgba(92,79,58,0.07) 2em
+  );
+  background-attachment: local;
+  padding-bottom: 40px;
+}
+.content-field::placeholder { color: var(--ink4); font-style: italic; }
+
+/* ERROR */
+.error-banner {
+  background: var(--rust-pale);
+  border: 1px solid rgba(196,92,46,0.3);
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--rust);
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+.error-banner.show { display: flex; }
+
+/* WELCOME PANEL */
+.welcome-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+  gap: 16px;
+}
+.welcome-icon { font-size: 56px; opacity: 0.35; }
+.welcome-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px;
+  color: var(--ink2);
+}
+.welcome-sub {
+  font-size: 15px;
+  color: var(--ink3);
+  max-width: 360px;
+  line-height: 1.7;
+}
+.welcome-cta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  background: var(--rust);
+  color: white;
+  border: none;
+  border-radius: var(--r-sm);
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+.welcome-cta:hover { background: var(--rust-light); transform: translateY(-2px); }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 11px 20px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 9999;
+  opacity: 0;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow-lg);
+  white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.success { border-left: 3px solid var(--sage); }
+#toast.error { border-left: 3px solid var(--rust); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(44,36,22,0.45);
+  backdrop-filter: blur(3px);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--paper);
+  border-radius: var(--r);
+  padding: 28px;
+  max-width: 400px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  transform: scale(0.96);
+  transition: transform 0.25s;
+  position: relative;
+}
+.modal-overlay.open .modal { transform: scale(1); }
+.modal h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.modal p { font-size: 14px; color: var(--ink2); line-height: 1.6; margin-bottom: 20px; }
+.modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
+.modal-btn {
+  padding: 9px 20px;
+  border-radius: var(--r-sm);
+  border: none;
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.modal-btn-danger { background: var(--rust); color: white; }
+.modal-btn-danger:hover { background: var(--rust-light); }
+.modal-btn-cancel { background: var(--paper2); color: var(--ink2); border: 1.5px solid var(--line); }
+.modal-btn-cancel:hover { background: var(--paper3); }
+
+/* ── MOBILE ── */
+#mob-toggle {
+  display: none;
+  background: rgba(250,247,242,0.1);
+  border: 1px solid rgba(250,247,242,0.12);
+  border-radius: var(--r-sm);
+  color: var(--paper);
+  font-size: 16px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+@media (max-width: 780px) {
+  .app { grid-template-columns: 1fr; }
+  #mob-toggle { display: flex; align-items: center; }
+  .sidebar {
+    position: fixed;
+    top: 64px; left: 0;
+    width: 300px;
+    height: calc(100vh - 64px);
+    z-index: 200;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    box-shadow: var(--shadow-lg);
+  }
+  .sidebar.mob-open { transform: translateX(0); }
+  .editor-area { height: calc(100vh - 64px); }
+  .editor-form { padding: 20px 18px; }
+  .ed-btn span { display: none; }
+  .ed-actions { gap: 6px; }
+  .topbar { padding: 0 14px; }
+  .brand-text { font-size: 16px; }
+}
+
+/* ── ANIMATIONS ── */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.note-card { animation: slideIn 0.25s ease both; }
+
+/* ── SCROLLBAR (editor) ── */
+.editor-area::-webkit-scrollbar { width: 5px; }
+.editor-area::-webkit-scrollbar-thumb { background: var(--ink4); border-radius: 4px; }
+
+/* SIDEBAR FOOTER */
+.sidebar-footer {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.sidebar-footer button {
+  flex: 1;
+  padding: 8px;
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--line);
+  background: transparent;
+  font-family: 'Nunito', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink3);
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.sidebar-footer button:hover { background: var(--paper2); color: var(--ink); border-color: var(--ink3); }
+</style>
+</head>
+<body>
+
+<!-- MODAL (Delete confirm) -->
+<div class="modal-overlay" id="del-modal">
+  <div class="modal">
+    <h3>Delete this entry?</h3>
+    <p>This will permanently remove the note from your journal. This action cannot be undone.</p>
+    <div class="modal-btns">
+      <button class="modal-btn modal-btn-cancel" onclick="closeModal()">Keep it</button>
+      <button class="modal-btn modal-btn-danger" onclick="confirmDelete()">Yes, delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">✦ Saved</div>
+
+<!-- HIDDEN FILE INPUT -->
+<input type="file" id="import-file" accept=".json" style="display:none">
+
+<div class="app">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <button id="mob-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">☰</button>
+      <div class="brand-icon">📔</div>
+      <div class="brand-text">My Notes <span>&amp; Journal</span></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="tb-btn tb-btn-primary" onclick="newEntry()" aria-label="New entry">
+        <span class="tb-icon">✦</span> New Entry
+      </button>
+      <button class="tb-btn tb-btn-ghost" onclick="exportNotes()" title="Export as JSON" aria-label="Export notes">
+        <span class="tb-icon">⬇</span> Export
+      </button>
+      <button class="tb-btn tb-btn-ghost" onclick="document.getElementById('import-file').click()" title="Import JSON" aria-label="Import notes">
+        <span class="tb-icon">⬆</span> Import
+      </button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Notes list">
+    <div class="sidebar-head">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="search-input" placeholder="Search notes…" aria-label="Search notes" oninput="handleSearch()">
+      </div>
+      <div class="filter-row">
+        <select class="filter-select" id="filter-mood" aria-label="Filter by mood" onchange="handleFilter()">
+          <option value="">All moods</option>
+          <option value="😊">😊 Happy</option>
+          <option value="😌">😌 Calm</option>
+          <option value="😐">😐 Neutral</option>
+          <option value="😟">😟 Stressed</option>
+          <option value="🤩">🤩 Excited</option>
+          <option value="😢">😢 Sad</option>
+          <option value="💪">💪 Motivated</option>
+          <option value="🌿">🌿 Grateful</option>
+        </select>
+        <select class="filter-select" id="filter-sort" aria-label="Sort by" onchange="handleFilter()" style="width:110px;flex:unset;">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="title">Title A-Z</option>
+        </select>
+      </div>
+      <div class="stats-strip">
+        <div class="stat-chip"><strong id="stat-count">0</strong>Notes</div>
+        <div class="stat-chip"><strong id="stat-words">0</strong>Words</div>
+        <div class="stat-chip"><strong id="stat-streak">0</strong>Days</div>
+      </div>
+    </div>
+
+    <div class="notes-list-wrap" id="notes-list" role="list" aria-label="Saved notes"></div>
+
+    <div class="sidebar-footer">
+      <button onclick="exportNotes()" aria-label="Export notes as JSON">⬇ Export</button>
+      <button onclick="exportTxt()" aria-label="Export notes as text">📄 .TXT</button>
+      <button onclick="document.getElementById('import-file').click()" aria-label="Import notes">⬆ Import</button>
+    </div>
+  </aside>
+
+  <!-- EDITOR -->
+  <main id="editor-main" role="main">
+    <!-- Welcome -->
+    <div class="welcome-panel" id="welcome-panel">
+      <div class="welcome-icon">📖</div>
+      <div class="welcome-title">Your Personal Journal</div>
+      <div class="welcome-sub">Write notes, capture your thoughts, and keep a record of your daily reflections. All data stays safely on your device.</div>
+      <button class="welcome-cta" onclick="newEntry()">✦ &nbsp;Start Writing</button>
+    </div>
+
+    <!-- Editor -->
+    <div class="editor-area" id="editor-panel" style="display:none;">
+      <div class="editor-toolbar">
+        <div class="ed-meta">
+          <span class="ed-date-display" id="ed-created-display"></span>
+          <span class="ed-word-count" id="ed-word-count">0 words</span>
+        </div>
+        <div class="ed-actions">
+          <button class="ed-btn ed-btn-save" onclick="saveEntry()" aria-label="Save entry">💾 <span>Save</span></button>
+          <button class="ed-btn ed-btn-clear" onclick="clearEditor()" aria-label="Clear text">✕ <span>Clear</span></button>
+          <button class="ed-btn ed-btn-delete" id="del-btn" onclick="deleteEntry()" aria-label="Delete entry" style="display:none;">🗑 <span>Delete</span></button>
+        </div>
+      </div>
+
+      <div class="editor-form" id="editor-form">
+        <div class="error-banner" id="error-banner" role="alert">
+          <span>⚠</span> <span id="error-text">Please fill in both a title and content.</span>
+        </div>
+
+        <input type="text" class="title-field" id="entry-title" placeholder="Give your entry a title…" maxlength="120" aria-label="Entry title" oninput="updateWordCount()">
+
+        <div class="meta-row">
+          <div class="meta-item">
+            <span class="meta-label">Date</span>
+            <input type="date" class="date-input" id="entry-date" aria-label="Entry date">
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Mood</span>
+            <div class="mood-picker" id="mood-picker" role="group" aria-label="Select mood">
+              <!-- generated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="ruled-divider"></div>
+
+        <textarea class="content-field" id="entry-content" placeholder="Begin writing your thoughts here… There's no rush." aria-label="Entry content" oninput="updateWordCount()"></textarea>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+const STORAGE_KEY = 'myjournal_notes_v2';
+let notes = [];
+let activeId = null;
+let pendingDeleteId = null;
+let selectedMood = '';
+
+const MOODS = [
+  { emoji:'😊', label:'Happy' },
+  { emoji:'😌', label:'Calm' },
+  { emoji:'😐', label:'Neutral' },
+  { emoji:'😟', label:'Stressed' },
+  { emoji:'🤩', label:'Excited' },
+  { emoji:'😢', label:'Sad' },
+  { emoji:'💪', label:'Motivated' },
+  { emoji:'🌿', label:'Grateful' },
+];
+
+// ── INIT ──────────────────────────────────────────────
+(function init() {
+  loadNotes();
+  buildMoodPicker();
+  setTodayDate();
+  renderList();
+  updateStats();
+
+  document.getElementById('import-file').addEventListener('change', importNotes);
+  document.querySelector('.modal-overlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveEntry(); }
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // Close sidebar on outside click (mobile)
+  document.addEventListener('click', e => {
+    const sidebar = document.getElementById('sidebar');
+    const toggle = document.getElementById('mob-toggle');
+    if (sidebar.classList.contains('mob-open') && !sidebar.contains(e.target) && !toggle.contains(e.target)) {
+      sidebar.classList.remove('mob-open');
+    }
+  });
+})();
+
+// ── MOOD PICKER ───────────────────────────────────────
+function buildMoodPicker() {
+  const container = document.getElementById('mood-picker');
+  MOODS.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'mood-btn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', `Mood: ${m.label}`);
+    btn.innerHTML = `${m.emoji}<span class="mood-tooltip">${m.label}</span>`;
+    btn.dataset.mood = m.emoji;
+    btn.onclick = () => selectMood(m.emoji);
+    container.appendChild(btn);
+  });
+}
+
+function selectMood(emoji) {
+  selectedMood = selectedMood === emoji ? '' : emoji;
+  document.querySelectorAll('.mood-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.mood === selectedMood);
+  });
+}
+
+// ── NEW ENTRY ─────────────────────────────────────────
+function newEntry() {
+  activeId = null;
+  selectedMood = '';
+  clearEditorFields();
+  setTodayDate();
+  document.getElementById('del-btn').style.display = 'none';
+  showEditor();
+  document.getElementById('entry-title').focus();
+  document.querySelectorAll('.note-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('editor-panel').style.display = 'flex';
+
+  // Mobile: close sidebar
+  document.getElementById('sidebar').classList.remove('mob-open');
+}
+
+function clearEditorFields() {
+  document.getElementById('entry-title').value = '';
+  document.getElementById('entry-content').value = '';
+  selectedMood = '';
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('error-banner').classList.remove('show');
+  document.getElementById('ed-created-display').textContent = '';
+  updateWordCount();
+}
+
+function setTodayDate() {
+  document.getElementById('entry-date').value = new Date().toISOString().split('T')[0];
+}
+
+function clearEditor() {
+  document.getElementById('entry-content').value = '';
+  document.getElementById('entry-title').value = '';
+  updateWordCount();
+}
+
+function showEditor() {
+  document.getElementById('welcome-panel').style.display = 'none';
+  document.getElementById('editor-panel').style.display = 'flex';
+}
+
+// ── LOAD ENTRY ────────────────────────────────────────
+function loadEntry(id) {
+  const note = notes.find(n => n.id === id);
+  if (!note) return;
+  activeId = id;
+  selectedMood = note.mood || '';
+
+  document.getElementById('entry-title').value = note.title;
+  document.getElementById('entry-content').value = note.content;
+  document.getElementById('entry-date').value = note.date || '';
+  document.querySelectorAll('.mood-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.mood === selectedMood);
+  });
+  document.getElementById('error-banner').classList.remove('show');
+  document.getElementById('del-btn').style.display = '';
+  document.getElementById('ed-created-display').textContent = `Created: ${formatDate(note.created)}`;
+  updateWordCount();
+  showEditor();
+
+  document.querySelectorAll('.note-card').forEach(c => {
+    c.classList.toggle('active', c.dataset.id === id);
+  });
+
+  // Mobile: close sidebar
+  document.getElementById('sidebar').classList.remove('mob-open');
+}
+
+// ── SAVE ──────────────────────────────────────────────
+function saveEntry() {
+  const title = document.getElementById('entry-title').value.trim();
+  const content = document.getElementById('entry-content').value.trim();
+  const date = document.getElementById('entry-date').value;
+  const errBanner = document.getElementById('error-banner');
+  const errText = document.getElementById('error-text');
+
+  if (!title && !content) {
+    errText.textContent = 'Please add a title and some content before saving.';
+    errBanner.classList.add('show');
+    return;
+  }
+  if (!title) {
+    errText.textContent = 'Please give your entry a title.';
+    errBanner.classList.add('show');
+    document.getElementById('entry-title').focus();
+    return;
+  }
+  if (!content) {
+    errText.textContent = 'Please write some content before saving.';
+    errBanner.classList.add('show');
+    document.getElementById('entry-content').focus();
+    return;
+  }
+
+  errBanner.classList.remove('show');
+
+  if (activeId) {
+    const idx = notes.findIndex(n => n.id === activeId);
+    if (idx !== -1) {
+      notes[idx] = { ...notes[idx], title, content, date, mood: selectedMood, updated: new Date().toISOString() };
+    }
+    toast('✦ Entry updated', 'success');
+  } else {
+    const newNote = {
+      id: 'n' + Date.now(),
+      title, content, date, mood: selectedMood,
+      created: new Date().toISOString(),
+      updated: new Date().toISOString()
+    };
+    notes.unshift(newNote);
+    activeId = newNote.id;
+    document.getElementById('del-btn').style.display = '';
+    document.getElementById('ed-created-display').textContent = `Created: ${formatDate(newNote.created)}`;
+    toast('✦ Entry saved', 'success');
+  }
+
+  persistNotes();
+  renderList();
+  updateStats();
+
+  // Re-select in list
+  setTimeout(() => {
+    document.querySelectorAll('.note-card').forEach(c => {
+      c.classList.toggle('active', c.dataset.id === activeId);
+    });
+  }, 50);
+}
+
+// ── DELETE ────────────────────────────────────────────
+function deleteEntry() {
+  pendingDeleteId = activeId;
+  if (!pendingDeleteId) return;
+  document.getElementById('del-modal').classList.add('open');
+}
+
+function deleteFromList(id, e) {
+  e.stopPropagation();
+  pendingDeleteId = id;
+  document.getElementById('del-modal').classList.add('open');
+}
+
+function confirmDelete() {
+  if (!pendingDeleteId) return;
+  notes = notes.filter(n => n.id !== pendingDeleteId);
+  if (activeId === pendingDeleteId) {
+    activeId = null;
+    document.getElementById('welcome-panel').style.display = 'flex';
+    document.getElementById('editor-panel').style.display = 'none';
+  }
+  pendingDeleteId = null;
+  persistNotes();
+  renderList();
+  updateStats();
+  closeModal();
+  toast('Entry deleted', 'error');
+}
+
+function closeModal() {
+  pendingDeleteId = null;
+  document.getElementById('del-modal').classList.remove('open');
+}
+
+// ── RENDER LIST ───────────────────────────────────────
+function renderList(filteredNotes) {
+  const list = document.getElementById('notes-list');
+  const items = filteredNotes !== undefined ? filteredNotes : getFilteredNotes();
+
+  if (items.length === 0) {
+    const isFiltering = document.getElementById('search-input').value || document.getElementById('filter-mood').value;
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-state-icon">${isFiltering ? '🔍' : '📝'}</div>
+      <p>${isFiltering ? 'No entries match your search.' : 'No entries yet.<br>Click "New Entry" to begin your journal.'}</p>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = '';
+  items.forEach((note, i) => {
+    const card = document.createElement('div');
+    card.className = 'note-card';
+    card.dataset.id = note.id;
+    card.role = 'listitem';
+    card.tabIndex = 0;
+    card.style.animationDelay = (i * 0.04) + 's';
+    card.setAttribute('aria-label', `Note: ${note.title}`);
+    card.innerHTML = `
+      <div class="note-card-top">
+        <div class="note-card-title">${escHtml(note.title)}</div>
+        ${note.mood ? `<div class="note-card-mood" title="${moodLabel(note.mood)}">${note.mood}</div>` : ''}
+      </div>
+      <div class="note-card-meta">
+        <div class="note-card-date">${note.date ? formatDateShort(note.date) : formatDate(note.created)}</div>
+      </div>
+      <div class="note-card-preview">${escHtml(note.content.slice(0, 120))}${note.content.length > 120 ? '…' : ''}</div>
+      <button class="note-del-btn" onclick="deleteFromList('${note.id}', event)" aria-label="Delete ${escHtml(note.title)}">✕</button>
+    `;
+    card.addEventListener('click', () => loadEntry(note.id));
+    card.addEventListener('keydown', e => { if (e.key === 'Enter') loadEntry(note.id); });
+    if (note.id === activeId) card.classList.add('active');
+    list.appendChild(card);
+  });
+}
+
+// ── SEARCH + FILTER ───────────────────────────────────
+function getFilteredNotes() {
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  const mood = document.getElementById('filter-mood').value;
+  const sort = document.getElementById('filter-sort').value;
+
+  let result = [...notes];
+
+  if (q) {
+    result = result.filter(n =>
+      n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q)
+    );
+  }
+  if (mood) {
+    result = result.filter(n => n.mood === mood);
+  }
+
+  if (sort === 'oldest') result.sort((a, b) => new Date(a.created) - new Date(b.created));
+  else if (sort === 'title') result.sort((a, b) => a.title.localeCompare(b.title));
+  // newest is default (already unshifted)
+
+  return result;
+}
+
+function handleSearch() { renderList(); }
+function handleFilter() { renderList(); }
+
+// ── STATS ─────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('stat-count').textContent = notes.length;
+  const totalWords = notes.reduce((sum, n) => sum + countWords(n.content), 0);
+  document.getElementById('stat-words').textContent = totalWords >= 1000 ? (totalWords/1000).toFixed(1)+'k' : totalWords;
+
+  // Writing streak (unique days)
+  const days = new Set(notes.map(n => n.date || n.created?.slice(0,10))).size;
+  document.getElementById('stat-streak').textContent = days;
+}
+
+function updateWordCount() {
+  const content = document.getElementById('entry-content').value;
+  const words = countWords(content);
+  document.getElementById('ed-word-count').textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+}
+
+function countWords(text) {
+  return text.trim() ? text.trim().split(/\s+/).length : 0;
+}
+
+// ── PERSIST ───────────────────────────────────────────
+function persistNotes() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(notes)); } catch(e) { toast('Storage full!', 'error'); }
+}
+
+function loadNotes() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    notes = data ? JSON.parse(data) : [];
+  } catch(e) { notes = []; }
+}
+
+// ── EXPORT ────────────────────────────────────────────
+function exportNotes() {
+  if (notes.length === 0) { toast('No entries to export', 'error'); return; }
+  const data = JSON.stringify({ exported: new Date().toISOString(), count: notes.length, notes }, null, 2);
+  download('my_journal_backup.json', data, 'application/json');
+  toast('✦ Exported as JSON', 'success');
+}
+
+function exportTxt() {
+  if (notes.length === 0) { toast('No entries to export', 'error'); return; }
+  const txt = notes.map(n =>
+    `${'─'.repeat(50)}\n${n.title}\n${n.date || formatDate(n.created)}${n.mood ? ' · ' + n.mood + ' ' + moodLabel(n.mood) : ''}\n${'─'.repeat(50)}\n${n.content}\n`
+  ).join('\n');
+  download('my_journal.txt', `MY NOTES & JOURNAL\nExported: ${new Date().toLocaleDateString()}\n\n` + txt, 'text/plain');
+  toast('✦ Exported as .TXT', 'success');
+}
+
+function importNotes(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      const imported = Array.isArray(data) ? data : (data.notes || []);
+      if (!Array.isArray(imported)) throw new Error();
+      const existing = new Set(notes.map(n => n.id));
+      let added = 0;
+      imported.forEach(n => {
+        if (n.id && n.title && !existing.has(n.id)) {
+          notes.unshift(n);
+          added++;
+        }
+      });
+      persistNotes();
+      renderList();
+      updateStats();
+      toast(`✦ Imported ${added} entr${added === 1 ? 'y' : 'ies'}`, 'success');
+    } catch { toast('Invalid file format', 'error'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function download(filename, text, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ── MOBILE ────────────────────────────────────────────
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('mob-open');
+}
+
+// ── TOAST ─────────────────────────────────────────────
+let toastTimer;
+function toast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ── UTILS ─────────────────────────────────────────────
+function formatDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function formatDateShort(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function moodLabel(emoji) {
+  return MOODS.find(m => m.emoji === emoji)?.label || '';
+}
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
